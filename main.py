@@ -20,6 +20,8 @@ Rejection / chosen reasoning:
   angle (a household robot running a hostage negotiation instead of any
   illness at all), and the tightest wording — every word either sets the
   scene or sharpens the ransom twist at the end.
+The 160-character gate is checked before writing so an overlong entry fails
+loudly instead of producing a file the competition would reject.
 """
 
 import os
@@ -30,6 +32,9 @@ ENTRY = "Can't come in: my Roomba trapped me in the bathroom at 6:47 and is dema
 def main() -> None:
     assert ENTRY == ENTRY.strip(), "ENTRY must have no leading/trailing space"
     assert "\n" not in ENTRY and "\r" not in ENTRY, "ENTRY must be one line"
+    assert all(not (ord(ch) < 32 or 127 <= ord(ch) <= 159) for ch in ENTRY), (
+        "ENTRY must contain no tabs or other control characters"
+    )
     assert len(ENTRY) <= 159, f"ENTRY is {len(ENTRY)} chars; limit is 159"
 
     output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", ".")
